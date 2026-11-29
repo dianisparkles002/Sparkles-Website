@@ -1,0 +1,260 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<main id="main-content">
+  <!-- Hero -->
+  <section class="hero">
+    <% if (heroPic) { %>
+      <picture class="hero-media">
+        <% if (heroPic.mobile_url) { %>
+          <source media="(max-width: 767px)" srcset="<%= heroPic.mobile_url %>">
+        <% } %>
+        <img
+          src="<%= heroPic.image_url %>"
+          alt="<%= heroPic.alt_text || pickLang(heroPic, 'caption', lang) || 'Diani Sparkles on Diani Beach' %>"
+          fetchpriority="high"
+          decoding="async"
+          width="1600"
+          height="1000"
+        >
+      </picture>
+    <% } %>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="container hero-content">
+      <h1><%= pickLang(settings, 'hero_heading', lang) %></h1>
+      <p class="hero-tagline"><%= pickLang(settings, 'tagline', lang) %></p>
+      <div class="hero-ctas">
+        <a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-gold"><%= t.cta.seeMenu %></a>
+        <a href="#reserve" class="btn btn-outline-light"><%= t.cta.reserveTable %></a>
+        <a href="<%= waHref %>" target="_blank" rel="noopener" class="btn btn-outline-light"><%= t.cta.orderWhatsApp %></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Opening Hours Strip -->
+  <section class="hours-strip" aria-label="<%= t.contact.hoursLabel %>">
+    <div class="container hours-strip-inner">
+      <div class="hours-item">
+        <strong><%= t.home.hoursLabel %>:</strong>
+        <span><%= pickLang(settings, 'hours', lang) %></span>
+      </div>
+      <div class="hours-item">
+        <span><%= pickLang(settings, 'address', lang) %></span>
+      </div>
+      <div class="hours-item">
+        <a href="<%= telHref %>"><%= settings.phone %></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2><%= t.home.highlightsTitle %></h2>
+          <p class="section-subtitle"><%= t.home.highlightsSubtitle %></p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <article class="card">
+          <div class="card-body">
+            <h3 class="card-title"><%= t.home.highlightRestaurantTitle %></h3>
+            <p class="card-text"><%= t.home.highlightRestaurantText %></p>
+            <div class="card-footer-row">
+              <a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-outline-navy btn-sm"><%= t.cta.seeMenu %></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-dark">
+          <div class="card-body">
+            <h3 class="card-title"><%= t.home.highlightRooftopTitle %></h3>
+            <p class="card-text"><%= t.home.highlightRooftopText %></p>
+            <div class="card-footer-row">
+              <a href="/rooftop<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-gold btn-sm"><%= t.cta.viewRooftop %></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body">
+            <h3 class="card-title"><%= t.home.highlightRoomsTitle %></h3>
+            <p class="card-text"><%= t.home.highlightRoomsText %></p>
+            <div class="card-footer-row">
+              <a href="/rooms<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-outline-navy btn-sm"><%= t.cta.viewRooms %></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body">
+            <h3 class="card-title"><%= t.home.highlightCarWashTitle %></h3>
+            <p class="card-text"><%= t.home.highlightCarWashText %></p>
+            <div class="card-footer-row">
+              <a href="/car-wash<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-outline-navy btn-sm"><%= t.nav.carWash %></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Menu Items -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2><%= t.home.featuredMenuTitle %></h2>
+          <p class="section-subtitle"><%= t.home.featuredMenuSubtitle %></p>
+        </div>
+        <a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-navy btn-sm"><%= t.cta.viewAllMenu %></a>
+      </div>
+
+      <div class="grid-3">
+        <% featuredItems.forEach((item) => { %>
+          <%- include('../partials/menu-card', { item }) %>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Upcoming Events -->
+  <section class="section section-dark">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2><%= t.home.upcomingEventsTitle %></h2>
+          <p class="section-subtitle"><%= t.home.upcomingEventsSubtitle %></p>
+        </div>
+        <a href="/events<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-outline-light btn-sm"><%= t.cta.viewEvents %></a>
+      </div>
+
+      <% if (upcomingEvents.length === 0) { %>
+        <p><%= t.home.noUpcomingEvents %></p>
+      <% } else { %>
+        <div class="grid-2">
+          <% upcomingEvents.slice(0, 2).forEach((ev) => {
+            const evTitle = pickLang(ev, 'title', lang);
+            const evDesc = pickLang(ev, 'description', lang);
+            const evDate = formatEventDate(ev.event_date, lang);
+            const evTime = ev.end_time ? `${ev.start_time} – ${ev.end_time}` : ev.start_time;
+            const evWa = buildWhatsAppUrl(settings.whatsapp, `${t.events.waReservePrefix} ${evTitle} (${evDate})`);
+          %>
+            <article class="card card-dark">
+              <% if (ev.poster_thumb_url || ev.poster_url) { %>
+                <div class="card-media">
+                  <img src="<%= ev.poster_thumb_url || ev.poster_url %>" alt="<%= evTitle %>" loading="lazy" decoding="async">
+                </div>
+              <% } %>
+              <div class="card-body">
+                <div class="badge-row">
+                  <span class="pill pill-gold"><%= evDate %><%= evTime ? ' · ' + evTime : '' %></span>
+                </div>
+                <h3 class="card-title"><%= evTitle %></h3>
+                <p class="card-text"><%= evDesc %></p>
+                <div class="card-footer-row">
+                  <a href="<%= evWa %>" target="_blank" rel="noopener" class="btn btn-gold btn-sm"><%= t.cta.reserveSpot %></a>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Short Gallery -->
+  <% if (galleryPreview.length > 0) { %>
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2><%= t.home.galleryTitle %></h2>
+            <p class="section-subtitle"><%= t.home.gallerySubtitle %></p>
+          </div>
+          <a href="/gallery<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-outline-navy btn-sm"><%= t.cta.viewGallery %></a>
+        </div>
+
+        <div class="gallery-grid">
+          <% galleryPreview.forEach((pic) => {
+            const cap = pickLang(pic, 'caption', lang);
+          %>
+            <button
+              type="button"
+              class="gallery-item"
+              data-category="<%= pic.category %>"
+              data-full="<%= pic.image_url %>"
+              data-caption="<%= cap %>"
+              data-alt="<%= pic.alt_text || cap %>"
+            >
+              <img src="<%= pic.thumb_url || pic.image_url %>" alt="<%= pic.alt_text || cap || 'Diani Sparkles photo' %>" loading="lazy" decoding="async">
+              <% if (cap) { %><span class="gallery-caption"><%= cap %></span><% } %>
+            </button>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- Table Reservation Form -->
+  <section id="reserve" class="section section-alt">
+    <div class="container" style="max-width:760px;">
+      <div class="section-head">
+        <div>
+          <h2><%= t.reservation.title %></h2>
+          <p class="section-subtitle"><%= t.reservation.subtitle %></p>
+        </div>
+      </div>
+
+      <form class="form-card" method="POST" action="/reservations<%= lang === 'sw' ? '?lang=sw' : '' %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="lang" value="<%= lang %>">
+        <div class="honeypot-field" aria-hidden="true">
+          <label for="res-website">Website</label>
+          <input type="text" id="res-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="form-field">
+            <label for="res-name"><%= t.reservation.name %> *</label>
+            <input type="text" id="res-name" name="name" required maxlength="120">
+          </div>
+          <div class="form-field">
+            <label for="res-phone"><%= t.reservation.phone %> *</label>
+            <input type="tel" id="res-phone" name="phone" required maxlength="40" placeholder="+254 7...">
+          </div>
+          <div class="form-field">
+            <label for="res-date"><%= t.reservation.date %> *</label>
+            <input type="date" id="res-date" name="date" required value="<%= todayISO %>">
+          </div>
+          <div class="form-field">
+            <label for="res-time"><%= t.reservation.time %> *</label>
+            <input type="time" id="res-time" name="time" required value="19:00">
+          </div>
+          <div class="form-field">
+            <label for="res-guests"><%= t.reservation.guests %> *</label>
+            <input type="number" id="res-guests" name="guests" required min="1" max="60" value="2">
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-top:1rem;">
+          <label for="res-notes"><%= t.reservation.notes %></label>
+          <textarea id="res-notes" name="notes" rows="3" maxlength="800" placeholder="<%= t.reservation.notesPlaceholder %>"></textarea>
+        </div>
+
+        <div style="margin-top:1.15rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+          <button type="submit" class="btn btn-gold"><%= t.reservation.submit %></button>
+          <a href="<%= telHref %>" class="btn btn-outline-navy"><%= t.cta.callNow %> (<%= settings.phone %>)</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/basket') %>
+<%- include('../partials/sticky-bar') %>
+<%- include('../partials/menu-modal') %>

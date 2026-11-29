@@ -1,0 +1,161 @@
+<%- include('layout-top') %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1 style="margin:0;"><%= item ? 'Edit Menu Item' : 'Add Menu Item' %></h1>
+  <a href="/admin/menu" class="btn btn-outline">← Back to Menu</a>
+</div>
+
+<form class="card" method="POST" action="/admin/menu/items/save?_csrf=<%= encodeURIComponent(csrfToken) %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (item) { %><input type="hidden" name="id" value="<%= item.id %>"><% } %>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="cat-select">Category *</label>
+      <select id="cat-select" name="category_id" required>
+        <% categories.forEach((cat) => { %>
+          <option value="<%= cat.id %>" <%= item && item.category_id === cat.id ? 'selected' : '' %>><%= cat.name_en %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="item-price">Base Price (KES) *</label>
+      <input type="number" id="item-price" name="price_kes" min="0" required value="<%= item ? item.price_kes : 0 %>">
+      <small>If you add size options below, this is the default price.</small>
+    </div>
+
+    <div class="field">
+      <label for="name-en">Item Name (English) *</label>
+      <input type="text" id="name-en" name="name_en" required value="<%= item ? item.name_en : '' %>">
+    </div>
+
+    <div class="field">
+      <label for="name-sw">Item Name (Kiswahili)</label>
+      <input type="text" id="name-sw" name="name_sw" value="<%= item ? item.name_sw : '' %>" placeholder="Leave blank to use English">
+    </div>
+
+    <div class="field">
+      <label for="short-en">Short Description (English)</label>
+      <textarea id="short-en" name="short_desc_en" rows="2"><%= item ? item.short_desc_en : '' %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="short-sw">Short Description (Kiswahili)</label>
+      <textarea id="short-sw" name="short_desc_sw" rows="2"><%= item ? item.short_desc_sw : '' %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="details-en">Full Details / Ingredients / How it is served (English)</label>
+      <textarea id="details-en" name="details_en" rows="3"><%= item ? item.details_en : '' %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="details-sw">Full Details / Ingredients (Kiswahili)</label>
+      <textarea id="details-sw" name="details_sw" rows="3"><%= item ? item.details_sw : '' %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="portion">Portion size or volume (optional)</label>
+      <input type="text" id="portion" name="portion" value="<%= item ? item.portion : '' %>" placeholder="e.g. 350 g or 500 ml">
+    </div>
+
+    <div class="field">
+      <label for="badge">Highlight Badge</label>
+      <select id="badge" name="badge">
+        <option value="none" <%= !item || item.badge === 'none' ? 'selected' : '' %>>None</option>
+        <option value="chefs_special" <%= item && item.badge === 'chefs_special' ? 'selected' : '' %>>Chef's special</option>
+        <option value="new" <%= item && item.badge === 'new' ? 'selected' : '' %>>New</option>
+        <option value="popular" <%= item && item.badge === 'popular' ? 'selected' : '' %>>Popular</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Photo upload -->
+  <div class="field" style="padding:0.9rem;border:1px solid var(--border);border-radius:10px;background:#F8FAFC;">
+    <label for="item-photo-url">Item Photo URL</label>
+    <input type="url" id="item-photo-url" name="photo_url" placeholder="https://drive.google.com/file/d/FILE_ID/view">
+    <div style="margin-top:0.75rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <img
+        id="item-photo-preview"
+        src="<%= item && (item.thumb_url || item.image_url) ? (item.thumb_url || item.image_url) : '' %>"
+        alt="Preview"
+        style="max-width:180px;border-radius:8px;<%= item && (item.thumb_url || item.image_url) ? '' : 'display:none;' %>"
+      >
+      <% if (item && item.image_url) { %>
+        <label class="checkbox-pill">
+          <input type="checkbox" name="remove_photo" value="1"> Remove current photo
+        </label>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Size / Price options -->
+  <div class="field" style="padding:0.9rem;border:1px solid var(--border);border-radius:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+      <label style="margin:0;">Size / Price Options (optional, e.g. Single / Double, Glass / Bottle)</label>
+      <button type="button" id="add-item-option-btn" class="btn btn-sm btn-outline">+ Add Size Option</button>
+    </div>
+    <div id="item-options-container">
+      <% if (item && item.options && item.options.length > 0) {
+        item.options.forEach((opt) => { %>
+          <div class="item-row option-edit-row">
+            <div style="flex:1;min-width:140px;" class="field">
+              <label>Option name (English)</label>
+              <input type="text" name="opt_label_en[]" value="<%= opt.label_en %>">
+            </div>
+            <div style="flex:1;min-width:140px;" class="field">
+              <label>Option name (Kiswahili)</label>
+              <input type="text" name="opt_label_sw[]" value="<%= opt.label_sw || '' %>">
+            </div>
+            <div style="width:130px;" class="field">
+              <label>Price (KES)</label>
+              <input type="number" name="opt_price_kes[]" min="0" value="<%= opt.price_kes %>">
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-remove-option>Remove</button>
+          </div>
+      <% }) } %>
+    </div>
+  </div>
+
+  <!-- Dietary & spice tags -->
+  <div class="field">
+    <label>Dietary &amp; spice tags</label>
+    <div class="checkbox-row">
+      <% const allTags = [
+        ['vegetarian', 'Vegetarian'],
+        ['vegan', 'Vegan'],
+        ['halal', 'Halal'],
+        ['gluten-free', 'Gluten-free'],
+        ['spicy', 'Spicy'],
+        ['alcohol', 'Contains alcohol']
+      ]; %>
+      <% allTags.forEach(([val, lbl]) => {
+        const checked = item && item.tags && item.tags.includes(val);
+      %>
+        <label class="checkbox-pill">
+          <input type="checkbox" name="tags[]" value="<%= val %>" <%= checked ? 'checked' : '' %>> <%= lbl %>
+        </label>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Availability & Home Feature -->
+  <div class="field">
+    <div class="checkbox-row">
+      <label class="checkbox-pill">
+        <input type="checkbox" name="available" value="1" <%= !item || item.available ? 'checked' : '' %>> Available (uncheck for Sold out)
+      </label>
+      <label class="checkbox-pill">
+        <input type="checkbox" name="featured_home" value="1" <%= item && item.featured_home ? 'checked' : '' %>> Feature on home page
+      </label>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+    <button type="submit" class="btn btn-gold">Save Menu Item</button>
+    <a href="/admin/menu" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+
+<%- include('layout-bottom') %>

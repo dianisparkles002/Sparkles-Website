@@ -1,0 +1,44 @@
+<%- include('layout-top') %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1 style="margin:0;">Bulk Upload Menu Photos</h1>
+  <a href="/admin/menu" class="btn btn-outline">← Back to Menu</a>
+</div>
+
+<div class="card">
+  <h2>Step 1: Enter Google Drive dish photo URLs</h2>
+  <form method="POST" action="/admin/menu/bulk-photos/upload">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label for="bulk-menu-photo-urls">Google Drive image URL(s), one per line</label>
+      <textarea id="bulk-menu-photo-urls" name="image_urls" rows="5" required placeholder="https://drive.google.com/file/d/FILE_ID/view"></textarea>
+    </div>
+    <button type="submit" class="btn btn-navy">Add Google Drive Photos</button>
+  </form>
+</div>
+
+<% if (uploadedPhotos && uploadedPhotos.length > 0) { %>
+  <form class="card" method="POST" action="/admin/menu/bulk-photos/assign">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2>Step 2: Match each photo to a menu item</h2>
+    <% uploadedPhotos.forEach((ph) => { %>
+      <div class="item-row">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <img class="thumb-sm" src="<%= ph.thumbUrl %>" alt="<%= ph.originalName %>">
+          <span><%= ph.originalName %></span>
+        </div>
+        <input type="hidden" name="image_url[]" value="<%= ph.imageUrl %>">
+        <input type="hidden" name="thumb_url[]" value="<%= ph.thumbUrl %>">
+        <select name="item_id[]" style="min-height:44px;min-width:240px;padding:0.45rem;border:1.5px solid var(--border);border-radius:8px;">
+          <option value="">-- Skip this photo --</option>
+          <% items.forEach((it) => { %>
+            <option value="<%= it.id %>"><%= it.name_en %></option>
+          <% }) %>
+        </select>
+      </div>
+    <% }) %>
+    <button type="submit" class="btn btn-gold" style="margin-top:0.75rem;">Save Photo Matches</button>
+  </form>
+<% } %>
+
+<%- include('layout-bottom') %>

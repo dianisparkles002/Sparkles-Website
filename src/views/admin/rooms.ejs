@@ -1,0 +1,98 @@
+<%- include('layout-top') %>
+
+<h1>Rooms &amp; Accommodation</h1>
+
+<section class="card">
+  <h2>Add New Room Type</h2>
+  <form method="POST" action="/admin/rooms/save?_csrf=<%= encodeURIComponent(csrfToken) %>">
+    <div class="grid-2">
+      <div class="field">
+        <label>Room Name (English) *</label>
+        <input type="text" name="name_en" required placeholder="e.g. Ocean Breeze Double Room">
+      </div>
+      <div class="field">
+        <label>Room Name (Kiswahili)</label>
+        <input type="text" name="name_sw" placeholder="Leave blank to use English">
+      </div>
+      <div class="field">
+        <label>Description (English)</label>
+        <textarea name="description_en" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>Description (Kiswahili)</label>
+        <textarea name="description_sw" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>Starting Rate ("From KES per night") *</label>
+        <input type="number" name="price_from_kes" min="0" required value="5000">
+      </div>
+      <div class="field">
+        <label>Room Photo</label>
+        <input type="url" name="photo_url" placeholder="Google Drive/direct image URL" style="margin-top:0.5rem;">
+      </div>
+    </div>
+    <div class="field">
+      <label class="checkbox-pill">
+        <input type="checkbox" name="visible" value="1" checked> Show on website
+      </label>
+    </div>
+    <button type="submit" class="btn btn-gold">Add Room</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Existing Rooms (<%= rooms.length %>)</h2>
+  <% rooms.forEach((room) => { %>
+    <div class="card" style="margin-bottom:1rem;background:#F8FAFC;">
+      <form method="POST" action="/admin/rooms/save?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+        <input type="hidden" name="id" value="<%= room.id %>">
+        <div class="grid-2">
+          <div class="field">
+            <label>Room Name (English) *</label>
+            <input type="text" name="name_en" required value="<%= room.name_en %>">
+          </div>
+          <div class="field">
+            <label>Room Name (Kiswahili)</label>
+            <input type="text" name="name_sw" value="<%= room.name_sw %>">
+          </div>
+          <div class="field">
+            <label>Description (English)</label>
+            <textarea name="description_en" rows="2"><%= room.description_en %></textarea>
+          </div>
+          <div class="field">
+            <label>Description (Kiswahili)</label>
+            <textarea name="description_sw" rows="2"><%= room.description_sw %></textarea>
+          </div>
+          <div class="field">
+            <label>From KES per night</label>
+            <input type="number" name="price_from_kes" min="0" required value="<%= room.price_from_kes %>">
+          </div>
+          <div class="field">
+            <label>Replace Photo</label>
+            <input type="url" name="photo_url" placeholder="Google Drive room image URL" style="margin-top:0.5rem;">
+            <% if (room.thumb_url || room.image_url) { %>
+              <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.75rem;">
+                <img class="thumb-sm" src="<%= room.thumb_url || room.image_url %>" alt="<%= room.name_en %>">
+                <label class="checkbox-pill" style="min-height:36px;">
+                  <input type="checkbox" name="remove_photo" value="1"> Remove photo
+                </label>
+              </div>
+            <% } %>
+          </div>
+        </div>
+        <div class="action-strip">
+          <label class="checkbox-pill" style="min-height:38px;">
+            <input type="checkbox" name="visible" value="1" <%= room.visible ? 'checked' : '' %>> Visible
+          </label>
+          <button type="submit" class="btn btn-navy btn-sm">Save Room</button>
+        </div>
+      </form>
+      <form method="POST" action="/admin/rooms/<%= room.id %>/delete" style="margin-top:0.65rem;" data-confirm="Delete room '<%= room.name_en %>'?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-danger btn-sm">Delete Room</button>
+      </form>
+    </div>
+  <% }) %>
+</section>
+
+<%- include('layout-bottom') %>

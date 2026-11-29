@@ -1,0 +1,57 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand-link" href="/<%= lang === 'sw' ? '?lang=sw' : '' %>">
+      <% if (settings.logo_url) { %>
+        <img class="brand-logo" src="<%= settings.logo_url %>" alt="<%= settings.site_name || 'Diani Sparkles' %>" width="140" height="44">
+      <% } else { %>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="10" r="4"></circle>
+            <path d="M3 18c3-2 6-2 9 0s6 2 9 0"></path>
+          </svg>
+        </span>
+        <span><%= settings.site_name || 'Diani Sparkles' %></span>
+      <% } %>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="/<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'home' ? 'aria-current="page"' : '' %>><%= t.nav.home %></a>
+      <a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'menu' ? 'aria-current="page"' : '' %>><%= t.nav.menu %></a>
+      <a href="/rooftop<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'rooftop' ? 'aria-current="page"' : '' %>><%= t.nav.rooftop %></a>
+      <a href="/rooms<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'rooms' ? 'aria-current="page"' : '' %>><%= t.nav.rooms %></a>
+      <a href="/events<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'events' ? 'aria-current="page"' : '' %>><%= t.nav.events %></a>
+      <a href="/gallery<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'gallery' ? 'aria-current="page"' : '' %>><%= t.nav.gallery %></a>
+      <a href="/car-wash<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'car-wash' ? 'aria-current="page"' : '' %>><%= t.nav.carWash %></a>
+      <a href="/contact<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'contact' ? 'aria-current="page"' : '' %>><%= t.nav.contact %></a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="<%= t.footer.languageLabel %>">
+        <a href="/lang/en?redirect=<%= encodeURIComponent(currentPath) %>" class="<%= lang === 'en' ? 'active' : '' %>" hreflang="en">EN</a>
+        <a href="/lang/sw?redirect=<%= encodeURIComponent(currentPath) %>" class="<%= lang === 'sw' ? 'active' : '' %>" hreflang="sw">SW</a>
+      </div>
+
+      <button type="button" id="mobile-menu-toggle" class="menu-toggle-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="<%= t.nav.openMenu %>">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+    <ul>
+      <li><a href="/<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'home' ? 'aria-current="page"' : '' %>><%= t.nav.home %></a></li>
+      <li><a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'menu' ? 'aria-current="page"' : '' %>><%= t.nav.menu %></a></li>
+      <li><a href="/rooftop<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'rooftop' ? 'aria-current="page"' : '' %>><%= t.nav.rooftop %></a></li>
+      <li><a href="/rooms<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'rooms' ? 'aria-current="page"' : '' %>><%= t.nav.rooms %></a></li>
+      <li><a href="/events<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'events' ? 'aria-current="page"' : '' %>><%= t.nav.events %></a></li>
+      <li><a href="/gallery<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'gallery' ? 'aria-current="page"' : '' %>><%= t.nav.gallery %></a></li>
+      <li><a href="/car-wash<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'car-wash' ? 'aria-current="page"' : '' %>><%= t.nav.carWash %></a></li>
+      <li><a href="/contact<%= lang === 'sw' ? '?lang=sw' : '' %>" <%= activePage === 'contact' ? 'aria-current="page"' : '' %>><%= t.nav.contact %></a></li>
+      <li><a href="/#reserve"><%= t.nav.reserve %></a></li>
+    </ul>
+  </nav>
+</header>

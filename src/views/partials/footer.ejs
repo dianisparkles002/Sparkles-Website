@@ -1,0 +1,53 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h3><%= settings.site_name || 'Diani Sparkles' %></h3>
+        <p><%= pickLang(settings, 'tagline', lang) %></p>
+        <p><strong><%= t.contact.hoursLabel %>:</strong><br><%= pickLang(settings, 'hours', lang) %></p>
+      </div>
+
+      <div>
+        <h3><%= t.footer.quickLinks %></h3>
+        <ul class="footer-links">
+          <li><a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.menu %></a></li>
+          <li><a href="/#reserve"><%= t.nav.reserve %></a></li>
+          <li><a href="/rooftop<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.rooftop %></a></li>
+          <li><a href="/rooms<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.rooms %></a></li>
+          <li><a href="/events<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.events %></a></li>
+          <li><a href="/gallery<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.gallery %></a></li>
+          <li><a href="/car-wash<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.carWash %></a></li>
+          <li><a href="/contact<%= lang === 'sw' ? '?lang=sw' : '' %>"><%= t.nav.contact %></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3><%= t.footer.contactHeading %></h3>
+        <ul class="footer-links">
+          <li><strong><%= t.contact.phoneLabel %>:</strong> <a href="<%= telHref %>"><%= settings.phone %></a></li>
+          <li><strong><%= t.contact.whatsappLabel %>:</strong> <a href="<%= waHref %>" target="_blank" rel="noopener"><%= settings.whatsapp %></a></li>
+          <% if (settings.email) { %>
+            <li><strong><%= t.contact.emailLabel %>:</strong> <a href="mailto:<%= settings.email %>"><%= settings.email %></a></li>
+          <% } %>
+          <li><%= pickLang(settings, 'address', lang) %></li>
+          <% if (settings.maps_url) { %>
+            <li><a href="<%= settings.maps_url %>" target="_blank" rel="noopener"><%= t.cta.openMaps %></a></li>
+          <% } %>
+        </ul>
+        <div style="display:flex;gap:0.85rem;flex-wrap:wrap;margin-top:0.85rem;">
+          <% if (settings.facebook_url) { %><a href="<%= settings.facebook_url %>" target="_blank" rel="noopener">Facebook</a><% } %>
+          <% if (settings.instagram_url) { %><a href="<%= settings.instagram_url %>" target="_blank" rel="noopener">Instagram</a><% } %>
+          <% if (settings.tiktok_url) { %><a href="<%= settings.tiktok_url %>" target="_blank" rel="noopener">TikTok</a><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; <%= new Date().getFullYear() %> <%= t.footer.rights %></span>
+      <div class="lang-toggle" role="group" aria-label="<%= t.footer.languageLabel %>">
+        <a href="/lang/en?redirect=<%= encodeURIComponent(currentPath) %>" class="<%= lang === 'en' ? 'active' : '' %>" hreflang="en">EN</a>
+        <a href="/lang/sw?redirect=<%= encodeURIComponent(currentPath) %>" class="<%= lang === 'sw' ? 'active' : '' %>" hreflang="sw">SW</a>
+      </div>
+    </div>
+  </div>
+</footer>

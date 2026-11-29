@@ -1,0 +1,95 @@
+<%
+  const itemName = pickLang(item, 'name', lang);
+  const itemShort = pickLang(item, 'short_desc', lang);
+  const itemDetails = pickLang(item, 'details', lang);
+  const badgeLabel = item.badge && item.badge !== 'none' ? (t.menu.badges[item.badge] || '') : '';
+  const tagLabels = (item.tags || []).map((tg) => t.menu.dietary[tg] || tg);
+  const searchBlob = [item.name_en, item.name_sw, item.short_desc_en, item.short_desc_sw, item.details_en, item.details_sw, ...tagLabels].join(' ');
+  const clientPayload = {
+    id: item.id,
+    name: itemName,
+    nameEn: item.name_en,
+    nameSw: item.name_sw || item.name_en,
+    shortDesc: itemShort,
+    details: itemDetails,
+    portion: item.portion || '',
+    priceKes: item.price_kes,
+    badgeLabel,
+    tagLabels,
+    available: Boolean(item.available),
+    imageUrl: item.image_url || '',
+    options: (item.options || []).map((opt) => ({
+      label: (lang === 'sw' && (opt.label_sw || '').trim()) ? opt.label_sw.trim() : (opt.label_en || '').trim(),
+      labelEn: (opt.label_en || '').trim(),
+      labelSw: (opt.label_sw || '').trim() || (opt.label_en || '').trim(),
+      priceKes: Number(opt.price_kes) || item.price_kes
+    }))
+  };
+%>
+<article
+  class="card menu-card <%= item.available ? '' : 'is-soldout' %>"
+  data-open-item-modal
+  data-item-json="<%= JSON.stringify(clientPayload) %>"
+  data-search="<%= searchBlob %>"
+  data-tags="<%= (item.tags || []).join(',') %>"
+  tabindex="0"
+>
+  <div class="card-media">
+    <% if (item.thumb_url || item.image_url) { %>
+      <img src="<%= item.thumb_url || item.image_url %>" alt="<%= itemName %>" loading="lazy" decoding="async" width="600" height="450">
+    <% } else { %>
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--gold-400);font-family:var(--font-display);padding:1rem;text-align:center;">
+        <span><%= itemName %></span>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card-body">
+    <div class="badge-row">
+      <% if (badgeLabel) { %>
+        <span class="pill pill-gold"><%= badgeLabel %></span>
+      <% } %>
+      <span class="pill <%= item.available ? 'pill-available' : 'pill-soldout' %>">
+        <%= item.available ? t.menu.available : t.menu.soldOut %>
+      </span>
+      <% (item.tags || []).slice(0, 3).forEach((tg) => { %>
+        <span class="pill pill-tag"><%= t.menu.dietary[tg] || tg %></span>
+      <% }) %>
+    </div>
+
+    <h3 class="card-title"><%= itemName %></h3>
+    <% if (itemShort) { %>
+      <p class="card-text"><%= itemShort %></p>
+    <% } %>
+
+    <div class="card-footer-row" style="flex-direction:column;align-items:stretch;">
+      <% if (item.options && item.options.length > 0 && item.available) { %>
+        <select class="option-inline-select" aria-label="<%= t.menu.optionsLabel %>">
+          <% item.options.forEach((opt, idx) => {
+            const optLabel = (lang === 'sw' && (opt.label_sw || '').trim()) ? opt.label_sw.trim() : (opt.label_en || '').trim();
+          %>
+            <option value="<%= idx %>"><%= optLabel %> — <%= formatKes(opt.price_kes) %></option>
+          <% }) %>
+        </select>
+      <% } %>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+        <span class="price-tag">
+          <% if (item.options && item.options.length > 0) { %>
+            <%= t.menu.fromPrice %> <%= formatKes(item.display_price_kes) %>
+          <% } else { %>
+            <%= formatKes(item.price_kes) %>
+          <% } %>
+        </span>
+        <button
+          type="button"
+          class="btn <%= item.available ? 'btn-gold' : 'btn-outline-navy' %> btn-sm"
+          data-add-item
+          <%= item.available ? '' : 'disabled' %>
+        >
+          <%= item.available ? t.cta.addToOrder : t.menu.soldOut %>
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

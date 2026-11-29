@@ -1,0 +1,82 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<div class="page-banner">
+  <div class="container">
+    <h1><%= t.rooftop.title %></h1>
+    <p><%= pickLang(settings, 'rooftop_intro', lang) || t.rooftop.subtitle %></p>
+    <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+      <a href="/#reserve" class="btn btn-gold"><%= t.cta.reserveTable %></a>
+      <a href="<%= waHref %>" target="_blank" rel="noopener" class="btn btn-outline-light"><%= t.cta.whatsapp %></a>
+    </div>
+  </div>
+</div>
+
+<main id="main-content">
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-body">
+            <h2 class="card-title"><%= t.rooftop.sunriseTitle %></h2>
+            <p class="card-text"><%= t.rooftop.sunriseText %></p>
+          </div>
+        </article>
+        <article class="card card-dark">
+          <div class="card-body">
+            <h2 class="card-title"><%= t.rooftop.sunsetTitle %></h2>
+            <p class="card-text"><%= t.rooftop.sunsetText %></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <% if (rooftopPhotos.length > 0) { %>
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2><%= t.rooftop.photosTitle %></h2>
+        </div>
+        <div class="gallery-grid">
+          <% rooftopPhotos.forEach((pic) => {
+            const cap = pickLang(pic, 'caption', lang);
+          %>
+            <button
+              type="button"
+              class="gallery-item"
+              data-category="<%= pic.category %>"
+              data-full="<%= pic.image_url %>"
+              data-caption="<%= cap %>"
+              data-alt="<%= pic.alt_text || cap %>"
+            >
+              <img src="<%= pic.thumb_url || pic.image_url %>" alt="<%= pic.alt_text || cap %>" loading="lazy" decoding="async">
+              <% if (cap) { %><span class="gallery-caption"><%= cap %></span><% } %>
+            </button>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (rooftopDrinks.length > 0) { %>
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2><%= t.rooftop.drinksTitle %></h2>
+          <a href="/menu<%= lang === 'sw' ? '?lang=sw' : '' %>" class="btn btn-outline-navy btn-sm"><%= t.cta.viewAllMenu %></a>
+        </div>
+        <div class="grid-3">
+          <% rooftopDrinks.forEach((item) => { %>
+            <%- include('../partials/menu-card', { item }) %>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/basket') %>
+<%- include('../partials/sticky-bar') %>
+<%- include('../partials/menu-modal') %>

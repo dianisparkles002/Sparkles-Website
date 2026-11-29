@@ -1,0 +1,117 @@
+<%- include('layout-top') %>
+
+<h1>Site Settings</h1>
+
+<form class="card" method="POST" action="/admin/settings">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <h2>Contact &amp; Social Links</h2>
+  <div class="grid-2">
+    <div class="field">
+      <label for="s-name">Business Name</label>
+      <input type="text" id="s-name" name="site_name" value="<%= settings.site_name || 'Diani Sparkles' %>">
+    </div>
+    <div class="field">
+      <label for="s-phone">Display Phone Number</label>
+      <input type="text" id="s-phone" name="phone" value="<%= settings.phone || '' %>" placeholder="+254 712 345 678">
+    </div>
+    <div class="field">
+      <label for="s-wa">WhatsApp Number (international format, digits only)</label>
+      <input type="text" id="s-wa" name="whatsapp" value="<%= settings.whatsapp || '' %>" placeholder="254712345678">
+      <small>Example: 254712345678 (no + sign or spaces).</small>
+    </div>
+    <div class="field">
+      <label for="s-email">Public Email Address</label>
+      <input type="email" id="s-email" name="email" value="<%= settings.email || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-addr-en">Address (English)</label>
+      <input type="text" id="s-addr-en" name="address_en" value="<%= settings.address_en || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-addr-sw">Address (Kiswahili)</label>
+      <input type="text" id="s-addr-sw" name="address_sw" value="<%= settings.address_sw || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-maps">Google Maps Link</label>
+      <input type="url" id="s-maps" name="maps_url" value="<%= settings.maps_url || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-base">Website Base URL (once domain is chosen)</label>
+      <input type="url" id="s-base" name="base_url" value="<%= settings.base_url || '' %>" placeholder="https://dianisparkles.co.ke">
+    </div>
+    <div class="field">
+      <label for="s-hours-en">Opening Hours (English)</label>
+      <input type="text" id="s-hours-en" name="hours_en" value="<%= settings.hours_en || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-hours-sw">Opening Hours (Kiswahili)</label>
+      <input type="text" id="s-hours-sw" name="hours_sw" value="<%= settings.hours_sw || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-fb">Facebook URL</label>
+      <input type="url" id="s-fb" name="facebook_url" value="<%= settings.facebook_url || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-ig">Instagram URL</label>
+      <input type="url" id="s-ig" name="instagram_url" value="<%= settings.instagram_url || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-tt">TikTok URL</label>
+      <input type="url" id="s-tt" name="tiktok_url" value="<%= settings.tiktok_url || '' %>">
+    </div>
+  </div>
+
+  <hr style="border:0;border-top:1px solid var(--border);margin:1.25rem 0;">
+
+  <h2>Headings &amp; Taglines</h2>
+  <div class="grid-2">
+    <div class="field">
+      <label for="s-hero-en">Home Hero Heading (English)</label>
+      <input type="text" id="s-hero-en" name="hero_heading_en" value="<%= settings.hero_heading_en || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-hero-sw">Home Hero Heading (Kiswahili)</label>
+      <input type="text" id="s-hero-sw" name="hero_heading_sw" value="<%= settings.hero_heading_sw || '' %>">
+    </div>
+    <div class="field">
+      <label for="s-tag-en">Tagline (English)</label>
+      <textarea id="s-tag-en" name="tagline_en" rows="2"><%= settings.tagline_en || '' %></textarea>
+    </div>
+    <div class="field">
+      <label for="s-tag-sw">Tagline (Kiswahili)</label>
+      <textarea id="s-tag-sw" name="tagline_sw" rows="2"><%= settings.tagline_sw || '' %></textarea>
+    </div>
+    <div class="field">
+      <label for="s-roof-en">Rooftop Bar Intro (English)</label>
+      <textarea id="s-roof-en" name="rooftop_intro_en" rows="2"><%= settings.rooftop_intro_en || '' %></textarea>
+    </div>
+    <div class="field">
+      <label for="s-roof-sw">Rooftop Bar Intro (Kiswahili)</label>
+      <textarea id="s-roof-sw" name="rooftop_intro_sw" rows="2"><%= settings.rooftop_intro_sw || '' %></textarea>
+    </div>
+  </div>
+
+  <hr style="border:0;border-top:1px solid var(--border);margin:1.25rem 0;">
+
+  <h2>Enquiry Email &amp; Analytics</h2>
+  <div class="grid-2">
+    <div class="field">
+      <label for="s-notif">Email address for new enquiry alerts (optional)</label>
+      <input type="email" id="s-notif" name="notification_email" value="<%= settings.notification_email || '' %>" placeholder="langat@example.com">
+      <small>Requires SMTP settings in .env to send emails.</small>
+    </div>
+    <div class="field">
+      <label for="s-ga">Google Analytics ID (G-XXXX) or Plausible Domain</label>
+      <input type="text" id="s-ga" name="analytics_id" value="<%= settings.analytics_id || '' %>" placeholder="G-XXXXXXXXXX or dianisparkles.co.ke">
+    </div>
+  </div>
+  <div class="field">
+    <label for="s-snippet">Or Custom Analytics HTML Snippet (optional)</label>
+    <textarea id="s-snippet" name="analytics_snippet" rows="2" placeholder="Optional <script>...</script> snippet"><%= settings.analytics_snippet || '' %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-gold">Save All Settings</button>
+</form>
+
+<%- include('layout-bottom') %>

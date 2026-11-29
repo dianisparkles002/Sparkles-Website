@@ -1,0 +1,32 @@
+<div id="basket-bar" class="basket-bar" role="region" aria-label="<%= t.basket.title %>">
+  <div>
+    <div style="font-size:0.78rem;color:var(--text-on-dark-muted);"><%= t.basket.title %></div>
+    <strong id="basket-bar-summary" style="color:var(--gold-400);font-size:0.98rem;"></strong>
+  </div>
+  <button type="button" id="open-basket-btn" class="btn btn-gold btn-sm"><%= t.basket.viewBasket %></button>
+</div>
+
+<div id="basket-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="basket-modal-title">
+  <div class="modal-panel" style="padding:1.4rem;">
+    <button type="button" class="modal-close" data-close-modal aria-label="<%= t.nav.closeMenu %>">&times;</button>
+    <h2 id="basket-modal-title" style="padding-right:2.5rem;"><%= t.basket.title %></h2>
+
+    <div id="basket-items-list"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.9rem 0;font-size:1.1rem;">
+      <strong><%= t.basket.total %></strong>
+      <strong id="basket-total-amount" style="color:var(--navy-900);">KES 0</strong>
+    </div>
+
+    <div class="form-field" style="margin-bottom:1rem;">
+      <label for="basket-notes"><%= t.basket.notesLabel %></label>
+      <textarea id="basket-notes" rows="2" placeholder="<%= t.basket.notesPlaceholder %>"></textarea>
+    </div>
+
+    <div style="display:grid;gap:0.65rem;">
+      <a id="basket-send-wa" href="#" target="_blank" rel="noopener" class="btn btn-gold btn-block"><%= t.cta.sendOrderWhatsApp %></a>
+      <a href="<%= telHref %>" class="btn btn-outline-navy btn-block"><%= t.cta.callToOrder %> (<%= settings.phone %>)</a>
+      <button type="button" id="basket-clear-btn" class="btn btn-sm" style="background:transparent;color:var(--text-muted);"><%= t.cta.clearBasket %></button>
+    </div>
+  </div>
+</div>

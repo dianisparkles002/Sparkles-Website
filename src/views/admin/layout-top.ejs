@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <title><%= pageTitle %> | Diani Sparkles Admin</title>
+  <link rel="stylesheet" href="/fonts/fraunces/latin-600.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-400.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-600.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-700.css">
+  <link rel="stylesheet" href="/public/css/admin.css">
+</head>
+<body>
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <a class="admin-brand" href="/admin">Diani Sparkles · Admin</a>
+    <nav class="admin-nav" aria-label="Admin navigation">
+      <a href="/admin" class="<%= activeTab === 'dashboard' ? 'active' : '' %>">Home</a>
+      <a href="/admin/enquiries" class="<%= activeTab === 'enquiries' ? 'active' : '' %>">Enquiries</a>
+      <a href="/admin/menu" class="<%= activeTab === 'menu' ? 'active' : '' %>">Menu</a>
+      <a href="/admin/events" class="<%= activeTab === 'events' ? 'active' : '' %>">Events</a>
+      <a href="/admin/pictures" class="<%= activeTab === 'pictures' ? 'active' : '' %>">Pictures &amp; Logo</a>
+      <a href="/admin/rooms" class="<%= activeTab === 'rooms' ? 'active' : '' %>">Rooms</a>
+      <a href="/admin/car-wash" class="<%= activeTab === 'car-wash' ? 'active' : '' %>">Car wash</a>
+      <a href="/admin/settings" class="<%= activeTab === 'settings' ? 'active' : '' %>">Settings</a>
+      <a href="/" target="_blank" rel="noopener">View site ↗</a>
+      <form method="POST" action="/admin/logout" style="display:inline;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm btn-outline">Log out</button>
+      </form>
+    </nav>
+  </div>
+</header>
+
+<main class="admin-container">
+  <% if (flash) { %>
+    <div class="flash <%= flashType === 'err' ? 'flash-err' : 'flash-ok' %>" role="status"><%= flash %></div>
+  <% } %>

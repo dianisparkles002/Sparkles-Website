@@ -1,0 +1,77 @@
+<%- include('layout-top') %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1 style="margin:0;"><%= event ? 'Edit Event' : 'Add New Event' %></h1>
+  <a href="/admin/events" class="btn btn-outline">← Back to Events</a>
+</div>
+
+<form class="card" method="POST" action="/admin/events/save?_csrf=<%= encodeURIComponent(csrfToken) %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (event) { %><input type="hidden" name="id" value="<%= event.id %>"><% } %>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="ev-title-en">Event Title (English) *</label>
+      <input type="text" id="ev-title-en" name="title_en" required value="<%= event ? event.title_en : '' %>" placeholder="e.g. Thursday Coastal Trivia Night">
+    </div>
+    <div class="field">
+      <label for="ev-title-sw">Event Title (Kiswahili)</label>
+      <input type="text" id="ev-title-sw" name="title_sw" value="<%= event ? event.title_sw : '' %>" placeholder="Leave blank to use English">
+    </div>
+
+    <div class="field">
+      <label for="ev-date">Event Date *</label>
+      <input type="date" id="ev-date" name="event_date" required value="<%= event ? event.event_date : '' %>">
+    </div>
+    <div class="grid-2" style="gap:0.65rem;">
+      <div class="field">
+        <label for="ev-start">Start Time</label>
+        <input type="time" id="ev-start" name="start_time" value="<%= event ? event.start_time : '19:00' %>">
+      </div>
+      <div class="field">
+        <label for="ev-end">End Time (optional)</label>
+        <input type="time" id="ev-end" name="end_time" value="<%= event ? event.end_time : '' %>">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ev-desc-en">Description (English)</label>
+      <textarea id="ev-desc-en" name="description_en" rows="3"><%= event ? event.description_en : '' %></textarea>
+    </div>
+    <div class="field">
+      <label for="ev-desc-sw">Description (Kiswahili)</label>
+      <textarea id="ev-desc-sw" name="description_sw" rows="3"><%= event ? event.description_sw : '' %></textarea>
+    </div>
+  </div>
+
+  <div class="field" style="padding:0.9rem;border:1px solid var(--border);border-radius:10px;background:#F8FAFC;">
+    <label for="ev-poster-url">Google Drive Poster Image URL</label>
+    <input type="url" id="ev-poster-url" name="poster_url" placeholder="https://drive.google.com/file/d/FILE_ID/view">
+    <div style="margin-top:0.75rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <img
+        id="ev-poster-preview"
+        src="<%= event && (event.poster_thumb_url || event.poster_url) ? (event.poster_thumb_url || event.poster_url) : '' %>"
+        alt="Poster preview"
+        style="max-width:180px;border-radius:8px;<%= event && (event.poster_thumb_url || event.poster_url) ? '' : 'display:none;' %>"
+      >
+      <% if (event && event.poster_url) { %>
+        <label class="checkbox-pill">
+          <input type="checkbox" name="remove_poster" value="1"> Remove current poster
+        </label>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="checkbox-pill">
+      <input type="checkbox" name="published" value="1" <%= !event || event.published ? 'checked' : '' %>> Published (visible on the website right away)
+    </label>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <button type="submit" class="btn btn-gold">Save Event</button>
+    <a href="/admin/events" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+
+<%- include('layout-bottom') %>

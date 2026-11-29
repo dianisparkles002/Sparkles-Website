@@ -1,0 +1,65 @@
+<%- include('layout-top') %>
+
+<div style="margin-bottom:1.25rem;">
+  <h1>Hello, Langat JM</h1>
+  <p style="color:var(--muted);margin:0;">Tap any section below to update your menu, events, photos, rooms, or reply to guests.</p>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <h2 style="font-size:1.2rem;">Enquiries &amp; Bookings</h2>
+    <p style="color:var(--muted);">
+      <strong style="font-size:1.45rem;color:var(--navy-900);"><%= counts.newEnquiries %></strong> new waiting for reply
+    </p>
+    <a href="/admin/enquiries" class="btn btn-gold">Open Enquiries</a>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.2rem;">Menu &amp; Prices</h2>
+    <p style="color:var(--muted);">
+      <strong><%= counts.menuItems %></strong> items (<%= counts.soldOutItems %> sold out)
+    </p>
+    <div class="action-strip">
+      <a href="/admin/menu" class="btn btn-navy">Manage Menu</a>
+      <a href="/admin/menu/items/new" class="btn btn-outline">+ Add Item</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.2rem;">Events</h2>
+    <p style="color:var(--muted);">
+      <strong><%= counts.upcomingEvents %></strong> upcoming published event(s)
+    </p>
+    <div class="action-strip">
+      <a href="/admin/events" class="btn btn-navy">Manage Events</a>
+      <a href="/admin/events/new" class="btn btn-outline">+ Add Event</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.2rem;">Pictures, Hero &amp; Logo</h2>
+    <p style="color:var(--muted);">
+      <strong><%= counts.pictures %></strong> gallery photos uploaded
+    </p>
+    <a href="/admin/pictures" class="btn btn-navy">Upload &amp; Manage Pictures</a>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.2rem;">Rooms &amp; Car Wash</h2>
+    <p style="color:var(--muted);">
+      <strong><%= counts.rooms %></strong> room types listed
+    </p>
+    <div class="action-strip">
+      <a href="/admin/rooms" class="btn btn-navy">Rooms</a>
+      <a href="/admin/car-wash" class="btn btn-outline">Car Wash</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.2rem;">Site Settings</h2>
+    <p style="color:var(--muted);">Phone, WhatsApp, opening hours, address, social links &amp; analytics.</p>
+    <a href="/admin/settings" class="btn btn-outline">Edit Settings</a>
+  </div>
+</div>
+
+<%- include('layout-bottom') %>

@@ -1,0 +1,108 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<div class="page-banner">
+  <div class="container">
+    <h1><%= t.contact.title %></h1>
+    <p><%= t.contact.subtitle %></p>
+  </div>
+</div>
+
+<main id="main-content" class="section">
+  <div class="container">
+    <div class="grid-2">
+      <div class="form-card">
+        <h2 style="margin-bottom:1rem;"><%= settings.site_name || 'Diani Sparkles' %></h2>
+        <div style="display:grid;gap:0.85rem;">
+          <div>
+            <strong><%= t.contact.phoneLabel %>:</strong><br>
+            <a href="<%= telHref %>"><%= settings.phone %></a>
+          </div>
+          <div>
+            <strong><%= t.contact.whatsappLabel %>:</strong><br>
+            <a href="<%= waHref %>" target="_blank" rel="noopener"><%= settings.whatsapp %></a>
+          </div>
+          <% if (settings.email) { %>
+            <div>
+              <strong><%= t.contact.emailLabel %>:</strong><br>
+              <a href="mailto:<%= settings.email %>"><%= settings.email %></a>
+            </div>
+          <% } %>
+          <div>
+            <strong><%= t.contact.addressLabel %>:</strong><br>
+            <span><%= pickLang(settings, 'address', lang) %></span>
+          </div>
+          <div>
+            <strong><%= t.contact.hoursLabel %>:</strong><br>
+            <span><%= pickLang(settings, 'hours', lang) %></span>
+          </div>
+          <div>
+            <strong><%= t.contact.socialLabel %>:</strong>
+            <div style="display:flex;gap:0.85rem;flex-wrap:wrap;margin-top:0.35rem;">
+              <% if (settings.facebook_url) { %><a href="<%= settings.facebook_url %>" target="_blank" rel="noopener">Facebook</a><% } %>
+              <% if (settings.instagram_url) { %><a href="<%= settings.instagram_url %>" target="_blank" rel="noopener">Instagram</a><% } %>
+              <% if (settings.tiktok_url) { %><a href="<%= settings.tiktok_url %>" target="_blank" rel="noopener">TikTok</a><% } %>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.35rem;">
+          <a href="<%= telHref %>" class="btn btn-navy"><%= t.cta.callNow %></a>
+          <a href="<%= waHref %>" target="_blank" rel="noopener" class="btn btn-gold"><%= t.cta.whatsapp %></a>
+          <% if (settings.maps_url) { %>
+            <a href="<%= settings.maps_url %>" target="_blank" rel="noopener" class="btn btn-outline-navy"><%= t.cta.openMaps %></a>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2 style="margin-bottom:0.5rem;"><%= t.reservation.title %></h2>
+        <p class="card-text"><%= t.reservation.subtitle %></p>
+
+        <form method="POST" action="/reservations<%= lang === 'sw' ? '?lang=sw' : '' %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="lang" value="<%= lang %>">
+          <div class="honeypot-field" aria-hidden="true">
+            <label for="c-website">Website</label>
+            <input type="text" id="c-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="form-field">
+              <label for="c-name"><%= t.reservation.name %> *</label>
+              <input type="text" id="c-name" name="name" required maxlength="120">
+            </div>
+            <div class="form-field">
+              <label for="c-phone"><%= t.reservation.phone %> *</label>
+              <input type="tel" id="c-phone" name="phone" required maxlength="40" placeholder="+254 7...">
+            </div>
+            <div class="form-field">
+              <label for="c-date"><%= t.reservation.date %> *</label>
+              <input type="date" id="c-date" name="date" required value="<%= todayISO %>">
+            </div>
+            <div class="form-field">
+              <label for="c-time"><%= t.reservation.time %> *</label>
+              <input type="time" id="c-time" name="time" required value="19:00">
+            </div>
+          </div>
+          <div class="form-field" style="margin-top:1rem;">
+            <label for="c-guests"><%= t.reservation.guests %> *</label>
+            <input type="number" id="c-guests" name="guests" required min="1" max="60" value="2">
+          </div>
+          <div class="form-field" style="margin-top:1rem;">
+            <label for="c-notes"><%= t.reservation.notes %></label>
+            <textarea id="c-notes" name="notes" rows="2" maxlength="800" placeholder="<%= t.reservation.notesPlaceholder %>"></textarea>
+          </div>
+          <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-gold"><%= t.reservation.submit %></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/basket') %>
+<%- include('../partials/sticky-bar') %>
+<%- include('../partials/menu-modal') %>

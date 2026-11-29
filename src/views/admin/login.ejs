@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Sign In | Diani Sparkles</title>
+  <link rel="stylesheet" href="/fonts/fraunces/latin-600.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-400.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-600.css">
+  <link rel="stylesheet" href="/public/css/admin.css">
+</head>
+
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;background:#071A2F;">
+  <div class="card" style="width:100%;max-width:420px;padding:1.75rem;">
+    <h1 style="font-size:1.65rem;">Diani Sparkles Admin</h1>
+    <p style="color:var(--muted);margin-bottom:1.25rem;">Welcome, Langat JM. Enter your admin password to manage the
+      website.</p>
+
+    <% if (error) { %>
+      <div class="flash flash-err">
+        <%= error %>
+      </div>
+      <% } %>
+
+        <form method="POST" action="/admin/login">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="admin-password">Admin password</label>
+            <input type="password" id="admin-password" name="password" required autofocus
+              autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Sign in</button>
+        </form>
+
+        <p style="margin:1.25rem 0 0;text-align:center;">
+          <a href="/">← Back to public website</a>
+        </p>
+  </div>
+</body>
+
+</html>

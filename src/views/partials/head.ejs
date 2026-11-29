@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <meta name="keywords" content="restaurant in Diani Beach, rooftop bar Diani, accommodation Diani Beach, Diani Sparkles, Kwale County, car wash Diani, seafood Diani Beach">
+  <link rel="canonical" href="<%= canonicalUrl %>">
+  <link rel="alternate" hreflang="en" href="<%= hreflangEn %>">
+  <link rel="alternate" hreflang="sw" href="<%= hreflangSw %>">
+  <link rel="alternate" hreflang="x-default" href="<%= hreflangEn %>">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:url" content="<%= canonicalUrl %>">
+  <meta property="og:locale" content="<%= lang === 'sw' ? 'sw_KE' : 'en_KE' %>">
+  <% if (ogImage) { %>
+    <meta property="og:image" content="<%= ogImage %>">
+  <% } %>
+
+  <% if (settings.favicon_32_url) { %>
+    <link rel="icon" type="image/png" sizes="32x32" href="<%= settings.favicon_32_url %>">
+  <% } else { %>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071A2F'/%3E%3Ccircle cx='32' cy='28' r='12' fill='%23D4A843'/%3E%3Cpath d='M8 46 Q24 38 38 45 T56 44 L56 56 L8 56 Z' fill='%23133B5C'/%3E%3C/svg%3E">
+  <% } %>
+  <% if (settings.favicon_192_url) { %>
+    <link rel="apple-touch-icon" sizes="192x192" href="<%= settings.favicon_192_url %>">
+  <% } %>
+
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces/files/fraunces-latin-600-normal.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2">
+  <link rel="stylesheet" href="/fonts/fraunces/latin-600.css">
+  <link rel="stylesheet" href="/fonts/fraunces/latin-700.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-400.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-500.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-600.css">
+  <link rel="stylesheet" href="/fonts/plus-jakarta-sans/latin-700.css">
+  <link rel="stylesheet" href="/public/css/main.css">
+
+  <% if (jsonLd) { %>
+    <script type="application/ld+json"><%- JSON.stringify(jsonLd) %></script>
+  <% } %>
+
+  <% if (settings.analytics_id) { %>
+    <% if (/^G-[A-Z0-9]+$/i.test(settings.analytics_id.trim())) { %>
+      <script async src="https://www.googletagmanager.com/gtag/js?id=<%= settings.analytics_id.trim() %>"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '<%= settings.analytics_id.trim() %>');
+      </script>
+    <% } else { %>
+      <script defer data-domain="<%= settings.analytics_id.trim() %>" src="https://plausible.io/js/script.js"></script>
+    <% } %>
+  <% } %>
+  <% if (settings.analytics_snippet) { %>
+    <%- settings.analytics_snippet %>
+  <% } %>
+</head>
+<body>
+<div class="site-bg-sunrise" aria-hidden="true"></div>
+<a class="skip-link" href="#main-content"><%= t.skipToContent %></a>

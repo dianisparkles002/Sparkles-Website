@@ -1,0 +1,84 @@
+<%- include('layout-top') %>
+
+<h1>Car Wash Services &amp; Prices</h1>
+
+<section class="card">
+  <h2>Add Car Wash Package</h2>
+  <form method="POST" action="/admin/car-wash/save">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="grid-2">
+      <div class="field">
+        <label>Service Name (English) *</label>
+        <input type="text" name="name_en" required placeholder="e.g. Full Interior & Exterior Clean">
+      </div>
+      <div class="field">
+        <label>Service Name (Kiswahili)</label>
+        <input type="text" name="name_sw" placeholder="Leave blank to use English">
+      </div>
+      <div class="field">
+        <label>Description (English)</label>
+        <textarea name="description_en" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>Description (Kiswahili)</label>
+        <textarea name="description_sw" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>Price (KES) *</label>
+        <input type="number" name="price_kes" min="0" required value="500">
+      </div>
+    </div>
+    <div class="field">
+      <label class="checkbox-pill">
+        <input type="checkbox" name="visible" value="1" checked> Show on website
+      </label>
+    </div>
+    <button type="submit" class="btn btn-gold">Add Service</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Existing Packages (<%= services.length %>)</h2>
+  <% services.forEach((svc) => { %>
+    <div class="card" style="background:#F8FAFC;margin-bottom:0.85rem;">
+      <form method="POST" action="/admin/car-wash/save">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="id" value="<%= svc.id %>">
+        <div class="grid-2">
+          <div class="field">
+            <label>Service Name (English)</label>
+            <input type="text" name="name_en" required value="<%= svc.name_en %>">
+          </div>
+          <div class="field">
+            <label>Service Name (Kiswahili)</label>
+            <input type="text" name="name_sw" value="<%= svc.name_sw %>">
+          </div>
+          <div class="field">
+            <label>Description (English)</label>
+            <textarea name="description_en" rows="2"><%= svc.description_en %></textarea>
+          </div>
+          <div class="field">
+            <label>Description (Kiswahili)</label>
+            <textarea name="description_sw" rows="2"><%= svc.description_sw %></textarea>
+          </div>
+          <div class="field">
+            <label>Price (KES)</label>
+            <input type="number" name="price_kes" min="0" required value="<%= svc.price_kes %>">
+          </div>
+        </div>
+        <div class="action-strip">
+          <label class="checkbox-pill" style="min-height:38px;">
+            <input type="checkbox" name="visible" value="1" <%= svc.visible ? 'checked' : '' %>> Visible
+          </label>
+          <button type="submit" class="btn btn-navy btn-sm">Save Changes</button>
+        </div>
+      </form>
+      <form method="POST" action="/admin/car-wash/<%= svc.id %>/delete" style="margin-top:0.5rem;" data-confirm="Delete car wash service '<%= svc.name_en %>'?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  <% }) %>
+</section>
+
+<%- include('layout-bottom') %>

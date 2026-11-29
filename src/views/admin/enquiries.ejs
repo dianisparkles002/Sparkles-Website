@@ -1,0 +1,93 @@
+<%- include('layout-top') %>
+
+<h1>Enquiries &amp; Table Reservations</h1>
+
+<div class="card">
+  <form method="GET" action="/admin/enquiries" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:flex-end;">
+    <div class="field" style="margin:0;min-width:160px;">
+      <label for="f-type">Type</label>
+      <select id="f-type" name="type">
+        <option value="all" <%= filterType === 'all' ? 'selected' : '' %>>All enquiries</option>
+        <option value="table" <%= filterType === 'table' ? 'selected' : '' %>>Table reservations</option>
+        <option value="room" <%= filterType === 'room' ? 'selected' : '' %>>Room enquiries</option>
+      </select>
+    </div>
+    <div class="field" style="margin:0;min-width:160px;">
+      <label for="f-status">Status</label>
+      <select id="f-status" name="status">
+        <option value="all" <%= filterStatus === 'all' ? 'selected' : '' %>>All statuses</option>
+        <option value="new" <%= filterStatus === 'new' ? 'selected' : '' %>>New</option>
+        <option value="contacted" <%= filterStatus === 'contacted' ? 'selected' : '' %>>Contacted</option>
+        <option value="done" <%= filterStatus === 'done' ? 'selected' : '' %>>Done</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-navy">Filter</button>
+  </form>
+</div>
+
+<% if (enquiries.length === 0) { %>
+  <div class="card"><p style="color:var(--muted);margin:0;">No enquiries match this filter yet.</p></div>
+<% } else { %>
+  <% enquiries.forEach((enq) => {
+    const waDigits = enq.phone.replace(/[^\d]/g, '');
+    const replyNumber = waDigits.startsWith('0') && waDigits.length === 10 ? ('254' + waDigits.slice(1)) : waDigits;
+    const replyMsg = enq.type === 'room'
+      ? `Hello ${enq.name}, thank you for your room enquiry at Diani Sparkles (${enq.room_name || 'room'} from ${enq.check_in} to ${enq.check_out}).`
+      : `Hello ${enq.name}, thank you for your table reservation at Diani Sparkles for ${enq.date} at ${enq.time} (${enq.guests} guests).`;
+    const waReplyUrl = replyNumber ? `https://wa.me/${replyNumber}?text=${encodeURIComponent(replyMsg)}` : '#';
+  %>
+    <article class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;align-items:flex-start;">
+        <div>
+          <span class="pill <%= enq.status === 'new' ? 'pill-new' : (enq.status === 'contacted' ? 'pill-contacted' : 'pill-done') %>">
+            <%= enq.status.toUpperCase() %>
+          </span>
+          <span class="pill" style="background:#E2E8F0;color:var(--navy-900);">
+            <%= enq.type === 'room' ? 'Room Enquiry' : 'Table Reservation' %>
+          </span>
+          <h2 style="font-size:1.2rem;margin-top:0.45rem;"><%= enq.name %></h2>
+          <p style="margin:0 0 0.4rem;">
+            <strong>Phone:</strong> <a href="<%= buildTelHref(enq.phone) %>"><%= enq.phone %></a>
+            · <strong>Guests:</strong> <%= enq.guests %>
+            · <strong>Received:</strong> <%= enq.created_at %>
+          </p>
+          <% if (enq.type === 'table') { %>
+            <p style="margin:0 0 0.4rem;"><strong>Table Date &amp; Time:</strong> <%= enq.date %> at <%= enq.time %></p>
+          <% } else { %>
+            <p style="margin:0 0 0.4rem;">
+              <strong>Room:</strong> <%= enq.room_name || 'Any' %>
+              · <strong>Check-in:</strong> <%= enq.check_in %>
+              · <strong>Check-out:</strong> <%= enq.check_out %>
+            </p>
+          <% } %>
+          <% if (enq.message) { %>
+            <p style="margin:0.35rem 0 0;padding:0.6rem;background:#F8FAFC;border-radius:8px;border:1px solid var(--border);">
+              <%= enq.message %>
+            </p>
+          <% } %>
+        </div>
+
+        <div style="display:grid;gap:0.5rem;">
+          <% if (replyNumber) { %>
+            <a href="<%= waReplyUrl %>" target="_blank" rel="noopener" class="btn btn-gold btn-sm">Reply on WhatsApp ↗</a>
+          <% } %>
+          <form method="POST" action="/admin/enquiries/<%= enq.id %>/status" style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <select name="status" aria-label="Change status" style="min-height:38px;padding:0.25rem 0.5rem;border:1px solid var(--border);border-radius:8px;">
+              <option value="new" <%= enq.status === 'new' ? 'selected' : '' %>>New</option>
+              <option value="contacted" <%= enq.status === 'contacted' ? 'selected' : '' %>>Contacted</option>
+              <option value="done" <%= enq.status === 'done' ? 'selected' : '' %>>Done</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-navy">Save</button>
+          </form>
+          <form method="POST" action="/admin/enquiries/<%= enq.id %>/delete" data-confirm="Delete enquiry from <%= enq.name %>?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-danger" style="width:100%;">Delete</button>
+          </form>
+        </div>
+      </div>
+    </article>
+  <% }) %>
+<% } %>
+
+<%- include('layout-bottom') %>

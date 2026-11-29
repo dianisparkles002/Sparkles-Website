@@ -1,0 +1,73 @@
+<%- include('layout-top') %>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+  <h1 style="margin:0;">Events Management</h1>
+  <a href="/admin/events/new" class="btn btn-gold">+ Add Event</a>
+</div>
+
+<section class="card">
+  <h2>Upcoming Events (<%= upcoming.length %>)</h2>
+  <% if (upcoming.length === 0) { %>
+    <p style="color:var(--muted);margin:0;">No upcoming events yet. Tap "+ Add Event" to publish one.</p>
+  <% } else { %>
+    <% upcoming.forEach((ev) => { %>
+      <div class="item-row">
+        <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:220px;">
+          <% if (ev.poster_thumb_url || ev.poster_url) { %>
+            <img class="thumb-sm" src="<%= ev.poster_thumb_url || ev.poster_url %>" alt="<%= ev.title_en %>">
+          <% } else { %>
+            <div class="thumb-sm" style="display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.72rem;">No poster</div>
+          <% } %>
+          <div>
+            <strong><%= ev.title_en %></strong>
+            <span class="pill <%= ev.published ? 'pill-ok' : 'pill-off' %>"><%= ev.published ? 'Published' : 'Hidden' %></span>
+            <div style="color:var(--muted);font-size:0.86rem;">
+              <%= ev.event_date %><%= ev.start_time ? ' · ' + ev.start_time : '' %><%= ev.end_time ? ' – ' + ev.end_time : '' %>
+            </div>
+          </div>
+        </div>
+        <div class="action-strip">
+          <a href="/admin/events/<%= ev.id %>/edit" class="btn btn-sm btn-navy">Edit</a>
+          <form method="POST" action="/admin/events/<%= ev.id %>/duplicate" style="display:inline;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-outline">Duplicate (+7 days)</button>
+          </form>
+          <form method="POST" action="/admin/events/<%= ev.id %>/delete" style="display:inline;" data-confirm="Delete event '<%= ev.title_en %>'?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Past Events (<%= past.length %>)</h2>
+  <% if (past.length === 0) { %>
+    <p style="color:var(--muted);margin:0;">No past events.</p>
+  <% } else { %>
+    <% past.forEach((ev) => { %>
+      <div class="item-row" style="opacity:0.85;">
+        <div>
+          <strong><%= ev.title_en %></strong>
+          <span class="pill <%= ev.published ? 'pill-ok' : 'pill-off' %>"><%= ev.published ? 'Published' : 'Hidden' %></span>
+          <div style="color:var(--muted);font-size:0.86rem;"><%= ev.event_date %> · <%= ev.start_time %></div>
+        </div>
+        <div class="action-strip">
+          <form method="POST" action="/admin/events/<%= ev.id %>/duplicate" style="display:inline;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-outline">Duplicate (+7 days)</button>
+          </form>
+          <a href="/admin/events/<%= ev.id %>/edit" class="btn btn-sm btn-navy">Edit</a>
+          <form method="POST" action="/admin/events/<%= ev.id %>/delete" style="display:inline;" data-confirm="Delete past event '<%= ev.title_en %>'?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+</section>
+
+<%- include('layout-bottom') %>

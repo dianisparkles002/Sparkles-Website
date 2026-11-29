@@ -1,0 +1,91 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<div class="page-banner">
+  <div class="container">
+    <h1><%= t.events.title %></h1>
+    <p><%= t.events.subtitle %></p>
+  </div>
+</div>
+
+<main id="main-content" class="section">
+  <div class="container">
+    <h2><%= t.events.upcoming %></h2>
+
+    <% if (upcoming.length === 0) { %>
+      <div class="alert alert-notice"><%= t.events.noUpcoming %></div>
+    <% } else { %>
+      <div class="grid-2" style="margin-top:1.25rem;">
+        <% upcoming.forEach((ev) => {
+          const evTitle = pickLang(ev, 'title', lang);
+          const evDesc = pickLang(ev, 'description', lang);
+          const evDate = formatEventDate(ev.event_date, lang);
+          const evTime = ev.end_time ? `${ev.start_time} – ${ev.end_time}` : ev.start_time;
+          const evWa = buildWhatsAppUrl(settings.whatsapp, `${t.events.waReservePrefix} ${evTitle} (${evDate})`);
+        %>
+          <article class="card">
+            <% if (ev.poster_thumb_url || ev.poster_url) { %>
+              <div class="card-media">
+                <img src="<%= ev.poster_thumb_url || ev.poster_url %>" alt="<%= evTitle %>" loading="lazy" decoding="async">
+              </div>
+            <% } %>
+            <div class="card-body">
+              <div class="badge-row">
+                <span class="pill pill-gold"><%= evDate %></span>
+                <% if (evTime) { %><span class="pill pill-navy"><%= evTime %></span><% } %>
+              </div>
+              <h3 class="card-title"><%= evTitle %></h3>
+              <p class="card-text"><%= evDesc %></p>
+              <div class="card-footer-row">
+                <a href="<%= evWa %>" target="_blank" rel="noopener" class="btn btn-gold btn-sm"><%= t.cta.reserveSpot %></a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (past.length > 0) { %>
+      <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+          <h2 style="margin:0;"><%= t.events.past %> (<%= past.length %>)</h2>
+          <button
+            type="button"
+            id="toggle-past-events"
+            class="btn btn-outline-navy btn-sm"
+            data-show-label="<%= t.events.showPast %>"
+            data-hide-label="<%= t.events.hidePast %>"
+          ><%= t.events.showPast %></button>
+        </div>
+
+        <div id="past-events-list" class="grid-3" style="display:none;margin-top:1.25rem;">
+          <% past.forEach((ev) => {
+            const evTitle = pickLang(ev, 'title', lang);
+            const evDesc = pickLang(ev, 'description', lang);
+            const evDate = formatEventDate(ev.event_date, lang);
+          %>
+            <article class="card" style="opacity:0.86;">
+              <% if (ev.poster_thumb_url || ev.poster_url) { %>
+                <div class="card-media">
+                  <img src="<%= ev.poster_thumb_url || ev.poster_url %>" alt="<%= evTitle %>" loading="lazy" decoding="async">
+                </div>
+              <% } %>
+              <div class="card-body">
+                <div class="badge-row">
+                  <span class="pill pill-tag"><%= evDate %></span>
+                </div>
+                <h3 class="card-title"><%= evTitle %></h3>
+                <p class="card-text"><%= evDesc %></p>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/basket') %>
+<%- include('../partials/sticky-bar') %>
+<%- include('../partials/menu-modal') %>

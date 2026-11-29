@@ -1,0 +1,71 @@
+<!-- Menu Item Detail Modal -->
+<div id="menu-item-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
+  <div class="modal-panel">
+    <button type="button" class="modal-close" data-close-modal aria-label="<%= t.nav.closeMenu %>">&times;</button>
+    <div class="card-media" style="aspect-ratio:16/10;">
+      <img id="modal-item-img" src="" alt="" loading="lazy">
+    </div>
+    <div style="padding:1.35rem;">
+      <div id="modal-item-badges" class="badge-row"></div>
+      <h2 id="modal-item-title" style="font-size:1.5rem;"></h2>
+      <p id="modal-item-desc" class="card-text" style="font-size:1rem;"></p>
+
+      <div style="margin-bottom:0.85rem;">
+        <strong style="display:block;font-size:0.88rem;color:var(--navy-900);margin-bottom:0.2rem;"><%= t.menu.ingredients %></strong>
+        <p id="modal-item-details" class="card-text" style="margin:0;"></p>
+      </div>
+
+      <div style="margin-bottom:0.85rem;">
+        <strong style="display:block;font-size:0.88rem;color:var(--navy-900);margin-bottom:0.15rem;"><%= t.menu.portion %></strong>
+        <span id="modal-item-portion" class="card-text"></span>
+      </div>
+
+      <div id="modal-item-options-wrap" style="margin-bottom:1rem;">
+        <strong style="display:block;font-size:0.88rem;color:var(--navy-900);margin-bottom:0.45rem;"><%= t.menu.optionsLabel %></strong>
+        <div id="modal-item-options"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:0.75rem;border-top:1px solid var(--border);flex-wrap:wrap;">
+        <div class="price-tag" id="modal-item-price" style="font-size:1.25rem;"></div>
+        <button type="button" id="modal-item-add-btn" class="btn btn-gold"><%= t.cta.addToOrder %></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Lightbox Modal -->
+<div id="gallery-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="lightbox-panel">
+    <button type="button" class="modal-close" data-close-modal aria-label="<%= t.gallery.closeLightbox %>">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption" style="margin:0.8rem 0 0;color:#FFFFFF;font-size:0.98rem;"></p>
+    <div class="lightbox-controls">
+      <button type="button" id="lightbox-prev" class="btn btn-outline-light btn-sm"><%= t.gallery.prevPhoto %></button>
+      <button type="button" id="lightbox-next" class="btn btn-outline-light btn-sm"><%= t.gallery.nextPhoto %></button>
+    </div>
+  </div>
+</div>
+
+<div id="ds-toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+  window.DS_CONFIG = {
+    lang: <%- JSON.stringify(lang) %>,
+    whatsapp: <%- JSON.stringify(settings.whatsapp || '') %>,
+    phone: <%- JSON.stringify(settings.phone || '') %>,
+    i18n: {
+      available: <%- JSON.stringify(t.menu.available) %>,
+      soldOut: <%- JSON.stringify(t.menu.soldOut) %>,
+      empty: <%- JSON.stringify(t.basket.empty) %>,
+      itemSingular: <%- JSON.stringify(t.basket.itemSingular) %>,
+      itemPlural: <%- JSON.stringify(t.basket.itemPlural) %>,
+      waHeader: <%- JSON.stringify(t.basket.waHeader) %>,
+      waTotal: <%- JSON.stringify(t.basket.waTotal) %>,
+      waNotes: <%- JSON.stringify(t.basket.waNotes) %>,
+      addedFeedback: <%- JSON.stringify(t.basket.addedFeedback) %>
+    }
+  };
+</script>
+<script src="/public/js/app.js" defer></script>
+</body>
+</html>

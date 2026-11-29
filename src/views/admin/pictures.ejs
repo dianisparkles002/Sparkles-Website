@@ -1,0 +1,167 @@
+<%- include('layout-top') %>
+
+<h1>Pictures, Hero Image &amp; Logo</h1>
+
+<!-- Logo Management -->
+<section class="card">
+  <h2>Logo &amp; Favicon</h2>
+  <p style="color:var(--muted);margin-top:0;">Upload your Diani Sparkles logo. It automatically appears in the header and as the browser tab icon (favicon).</p>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;">
+    <% if (settings.logo_url) { %>
+      <div style="padding:0.75rem 1rem;background:var(--navy-900);border-radius:10px;">
+        <img src="<%= settings.logo_url %>" alt="Current logo" style="max-height:52px;width:auto;">
+      </div>
+    <% } else { %>
+      <div style="padding:0.75rem 1rem;background:var(--navy-900);color:#fff;border-radius:10px;font-family:'Fraunces',serif;">
+        No logo uploaded (showing text wordmark)
+      </div>
+    <% } %>
+
+    <form method="POST" action="/admin/logo/upload" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="url" name="logo_url" required placeholder="Google Drive logo image URL" style="min-width:280px;">
+      <button type="submit" class="btn btn-navy">Set Logo URL</button>
+    </form>
+
+    <% if (settings.logo_url) { %>
+      <form method="POST" action="/admin/logo/remove" data-confirm="Remove the logo and revert to the text wordmark?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-danger btn-sm">Remove Logo</button>
+      </form>
+    <% } %>
+  </div>
+</section>
+
+<!-- Direct Hero Background Upload -->
+<section class="card">
+  <h2>Home Page Hero Background</h2>
+  <p style="color:var(--muted);margin-top:0;">Set the homepage hero background using a Google Drive image URL.</p>
+  <form method="POST" action="/admin/pictures/hero/upload" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="url" name="hero_url" required placeholder="Google Drive hero image URL" style="min-width:280px;">
+    <button type="submit" class="btn btn-gold">Set Hero URL</button>
+  </form>
+</section>
+
+<!-- Upload One or Many Pictures -->
+<section class="card">
+  <h2>Upload Pictures (One or Many at Once)</h2>
+  <form method="POST" action="/admin/pictures/upload">
+    <div class="grid-2">
+      <div class="field">
+        <label for="pic-urls">Google Drive image URL(s), one per line *</label>
+        <textarea id="pic-urls" name="image_urls" rows="4" required placeholder="https://drive.google.com/file/d/FILE_ID/view"></textarea>
+        <small>Set each Google Drive file to “Anyone with the link can view”.</small>
+      </div>
+      <div class="field">
+        <label for="pic-cat">Category *</label>
+        <select id="pic-cat" name="category">
+          <option value="food">Food</option>
+          <option value="drinks">Drinks</option>
+          <option value="rooftop">Rooftop</option>
+          <option value="rooms">Rooms</option>
+          <option value="events">Events</option>
+          <option value="car_wash">Car wash</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pic-cap-en">Caption (English, optional)</label>
+        <input type="text" id="pic-cap-en" name="caption_en">
+      </div>
+      <div class="field">
+        <label for="pic-cap-sw">Caption (Kiswahili, optional)</label>
+        <input type="text" id="pic-cap-sw" name="caption_sw">
+      </div>
+    </div>
+    <div class="field">
+      <label for="pic-alt">Alt text for accessibility (optional)</label>
+      <input type="text" id="pic-alt" name="alt_text" placeholder="Short description of what is in the photo">
+    </div>
+
+    <button type="submit" class="btn btn-gold">Upload Pictures</button>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+      <small class="progress-status" style="display:block;margin-top:0.35rem;color:var(--navy-900);font-weight:600;">Preparing upload…</small>
+    </div>
+  </form>
+</section>
+
+<!-- Existing Pictures List -->
+<section class="card">
+  <h2>Manage Gallery &amp; Hero Image (Drag or tap ↑ / ↓ to reorder)</h2>
+  <div data-reorder-list data-reorder-endpoint="/admin/pictures/reorder">
+    <% pictures.forEach((pic) => { %>
+      <div class="item-row" draggable="true" data-sort-id="<%= pic.id %>" style="align-items:flex-start;">
+        <div style="display:flex;gap:0.85rem;flex:1;min-width:250px;flex-wrap:wrap;">
+          <div>
+            <img src="<%= pic.thumb_url || pic.image_url %>" alt="<%= pic.alt_text || pic.caption_en %>" style="width:120px;height:90px;object-fit:cover;border-radius:8px;background:var(--navy-800);">
+            <div style="margin-top:0.4rem;display:flex;gap:0.3rem;flex-wrap:wrap;">
+              <% if (pic.is_hero) { %>
+                <span class="pill pill-hero">Active Hero</span>
+              <% } %>
+              <span class="pill <%= pic.visible ? 'pill-ok' : 'pill-off' %>"><%= pic.visible ? 'Shown' : 'Hidden' %></span>
+            </div>
+          </div>
+
+          <form method="POST" action="/admin/pictures/<%= pic.id %>/update" style="flex:1;min-width:220px;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="grid-2" style="gap:0.5rem;">
+              <div class="field" style="margin-bottom:0.4rem;">
+                <label>Category</label>
+                <select name="category">
+                  <% ['food', 'drinks', 'rooftop', 'rooms', 'events', 'car_wash'].forEach((c) => { %>
+                    <option value="<%= c %>" <%= pic.category === c ? 'selected' : '' %>><%= c.replace('_', ' ') %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0.4rem;">
+                <label>Alt text</label>
+                <input type="text" name="alt_text" value="<%= pic.alt_text %>">
+              </div>
+              <div class="field" style="margin-bottom:0.4rem;">
+                <label>Caption (English)</label>
+                <input type="text" name="caption_en" value="<%= pic.caption_en %>">
+              </div>
+              <div class="field" style="margin-bottom:0.4rem;">
+                <label>Caption (Kiswahili)</label>
+                <input type="text" name="caption_sw" value="<%= pic.caption_sw %>">
+              </div>
+            </div>
+            <div class="action-strip" style="margin-top:0.35rem;">
+              <label class="checkbox-pill" style="min-height:36px;">
+                <input type="checkbox" name="visible" value="1" <%= pic.visible ? 'checked' : '' %>> Show in gallery
+              </label>
+              <button type="submit" class="btn btn-sm btn-navy">Save details</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="display:grid;gap:0.45rem;">
+          <div class="action-strip">
+            <button type="button" class="btn btn-sm btn-outline" data-move="up" aria-label="Move picture up">↑</button>
+            <button type="button" class="btn btn-sm btn-outline" data-move="down" aria-label="Move picture down">↓</button>
+            <% if (!pic.is_hero) { %>
+              <form method="POST" action="/admin/pictures/<%= pic.id %>/hero" style="display:inline;">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-gold">Set as hero image</button>
+              </form>
+            <% } %>
+            <form method="POST" action="/admin/pictures/<%= pic.id %>/delete" style="display:inline;" data-confirm="Delete this picture permanently?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </div>
+
+          <form method="POST" action="/admin/pictures/<%= pic.id %>/replace" style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="url" name="image_url" required placeholder="Google Drive replacement URL" style="max-width:220px;font-size:0.82rem;">
+            <button type="submit" class="btn btn-sm btn-outline">Replace URL</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('layout-bottom') %>

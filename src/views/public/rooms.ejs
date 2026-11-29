@@ -1,0 +1,112 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<div class="page-banner">
+  <div class="container">
+    <h1><%= t.rooms.title %></h1>
+    <p><%= t.rooms.subtitle %></p>
+  </div>
+</div>
+
+<main id="main-content">
+  <section class="section">
+    <div class="container">
+      <% if (rooms.length === 0) { %>
+        <div class="alert alert-notice"><%= t.rooms.noRooms %></div>
+      <% } else { %>
+        <div class="grid-2">
+          <% rooms.forEach((room) => {
+            const roomName = pickLang(room, 'name', lang);
+            const roomDesc = pickLang(room, 'description', lang);
+          %>
+            <article class="card">
+              <div class="card-media">
+                <% if (room.thumb_url || room.image_url) { %>
+                  <img src="<%= room.thumb_url || room.image_url %>" alt="<%= roomName %>" loading="lazy" decoding="async">
+                <% } %>
+              </div>
+              <div class="card-body">
+                <h2 class="card-title"><%= roomName %></h2>
+                <p class="card-text"><%= roomDesc %></p>
+                <div class="card-footer-row">
+                  <span class="price-tag"><%= t.rooms.fromPerNight.replace('{price}', Number(room.price_from_kes || 0).toLocaleString('en-KE')) %></span>
+                  <button type="button" class="btn btn-gold btn-sm" data-enquire-room="<%= room.id %>"><%= t.cta.sendRoomEnquiry %></button>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section id="room-enquiry-form" class="section section-alt">
+    <div class="container" style="max-width:760px;">
+      <div class="section-head">
+        <div>
+          <h2><%= t.rooms.enquiryTitle %></h2>
+          <p class="section-subtitle"><%= t.rooms.subtitle %></p>
+        </div>
+      </div>
+
+      <% if (formError) { %>
+        <div class="alert alert-error"><%= formError %></div>
+      <% } %>
+
+      <form class="form-card" method="POST" action="/rooms/enquiry<%= lang === 'sw' ? '?lang=sw' : '' %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="lang" value="<%= lang %>">
+        <div class="honeypot-field" aria-hidden="true">
+          <label for="room-website">Website</label>
+          <input type="text" id="room-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="form-field">
+            <label for="room-enquiry-select"><%= t.rooms.enquiryFor %></label>
+            <select id="room-enquiry-select" name="room_id">
+              <% rooms.forEach((room) => { %>
+                <option value="<%= room.id %>"><%= pickLang(room, 'name', lang) %> (<%= formatKes(room.price_from_kes) %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rm-guests"><%= t.rooms.guests %> *</label>
+            <input type="number" id="rm-guests" name="guests" required min="1" max="20" value="2">
+          </div>
+          <div class="form-field">
+            <label for="rm-name"><%= t.rooms.name %> *</label>
+            <input type="text" id="rm-name" name="name" required maxlength="120">
+          </div>
+          <div class="form-field">
+            <label for="rm-phone"><%= t.rooms.phone %> *</label>
+            <input type="tel" id="rm-phone" name="phone" required maxlength="40" placeholder="+254 7...">
+          </div>
+          <div class="form-field">
+            <label for="rm-checkin"><%= t.rooms.checkIn %> *</label>
+            <input type="date" id="rm-checkin" name="check_in" required value="<%= todayISO %>">
+          </div>
+          <div class="form-field">
+            <label for="rm-checkout"><%= t.rooms.checkOut %> *</label>
+            <input type="date" id="rm-checkout" name="check_out" required value="<%= tomorrowISO %>">
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-top:1rem;">
+          <label for="rm-msg"><%= t.rooms.message %></label>
+          <textarea id="rm-msg" name="message" rows="3" maxlength="800" placeholder="<%= t.rooms.messagePlaceholder %>"></textarea>
+        </div>
+
+        <div style="margin-top:1.15rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <button type="submit" class="btn btn-gold"><%= t.rooms.submit %></button>
+          <a href="<%= waHref %>" target="_blank" rel="noopener" class="btn btn-outline-navy"><%= t.cta.whatsapp %></a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/basket') %>
+<%- include('../partials/sticky-bar') %>
+<%- include('../partials/menu-modal') %>

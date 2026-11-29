@@ -1,0 +1,128 @@
+<%- include('layout-top') %>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+  <h1 style="margin:0;">Menu Management</h1>
+  <div class="action-strip">
+    <a href="/admin/menu/items/new" class="btn btn-gold">+ Add Menu Item</a>
+    <a href="/admin/menu/bulk-photos" class="btn btn-navy">Bulk Upload Item Photos</a>
+  </div>
+</div>
+
+<!-- Categories section -->
+<section class="card">
+  <h2>Categories (Drag or tap Up/Down to reorder)</h2>
+  <form method="POST" action="/admin/menu/categories" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="text" name="name_en" placeholder="New category (English)" required style="flex:1;min-width:170px;min-height:44px;padding:0.5rem;border:1.5px solid var(--border);border-radius:8px;">
+    <input type="text" name="name_sw" placeholder="Category (Kiswahili)" style="flex:1;min-width:170px;min-height:44px;padding:0.5rem;border:1.5px solid var(--border);border-radius:8px;">
+    <button type="submit" class="btn btn-navy">Add Category</button>
+  </form>
+
+  <div data-reorder-list data-reorder-endpoint="/admin/menu/categories/reorder">
+    <% categories.forEach((cat) => { %>
+      <div class="item-row" draggable="true" data-sort-id="<%= cat.id %>">
+        <form method="POST" action="/admin/menu/categories/<%= cat.id %>/rename" style="display:flex;flex-wrap:wrap;gap:0.45rem;flex:1;align-items:center;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="text" name="name_en" value="<%= cat.name_en %>" required aria-label="Category English name" style="flex:1;min-width:140px;min-height:38px;padding:0.35rem 0.6rem;border:1px solid var(--border);border-radius:8px;">
+          <input type="text" name="name_sw" value="<%= cat.name_sw %>" placeholder="Kiswahili" aria-label="Category Kiswahili name" style="flex:1;min-width:140px;min-height:38px;padding:0.35rem 0.6rem;border:1px solid var(--border);border-radius:8px;">
+          <button type="submit" class="btn btn-sm btn-outline">Save name</button>
+        </form>
+        <div class="action-strip">
+          <button type="button" class="btn btn-sm btn-outline" data-move="up" aria-label="Move category up">↑</button>
+          <button type="button" class="btn btn-sm btn-outline" data-move="down" aria-label="Move category down">↓</button>
+          <form method="POST" action="/admin/menu/categories/<%= cat.id %>/delete" data-confirm="Delete category '<%= cat.name_en %>' AND all items inside it?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<!-- Menu items grouped by category -->
+<% menuGrouped.forEach((cat) => { %>
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+      <h2 style="margin:0;"><%= cat.name_en %> <small style="font-family:inherit;font-size:0.85rem;color:var(--muted);">(<%= cat.items.length %>)</small></h2>
+      <a href="/admin/menu/items/new" class="btn btn-sm btn-outline">+ Add to Menu</a>
+    </div>
+
+    <% if (cat.items.length === 0) { %>
+      <p style="color:var(--muted);margin:0;">No items in this category yet.</p>
+    <% } else { %>
+      <div data-reorder-list data-reorder-endpoint="/admin/menu/items/reorder">
+        <% cat.items.forEach((item) => { %>
+          <div class="item-row" draggable="true" data-sort-id="<%= item.id %>">
+            <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:230px;">
+              <% if (item.thumb_url || item.image_url) { %>
+                <img class="thumb-sm" src="<%= item.thumb_url || item.image_url %>" alt="<%= item.name_en %>">
+              <% } else { %>
+                <div class="thumb-sm" style="display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.72rem;">No photo</div>
+              <% } %>
+              <div>
+                <strong><%= item.name_en %></strong>
+                <% if (item.featured_home) { %><span class="pill pill-hero">Home</span><% } %>
+                <span class="pill <%= item.available ? 'pill-ok' : 'pill-off' %>"><%= item.available ? 'Available' : 'Sold out' %></span>
+                <div style="color:var(--muted);font-size:0.85rem;">
+                  <%= item.name_sw || 'No Kiswahili translation' %>
+                  <% if (item.options.length > 0) { %> · <%= item.options.length %> size option(s)<% } %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Edit Price + 1-Tap Availability -->
+            <div class="action-strip">
+              <label for="quick-price-<%= item.id %>" style="font-size:0.8rem;color:var(--muted);">KES</label>
+              <input id="quick-price-<%= item.id %>" type="number" min="0" value="<%= item.price_kes %>" style="width:92px;min-height:38px;padding:0.3rem 0.5rem;border:1px solid var(--border);border-radius:8px;">
+              <button type="button" class="btn btn-sm btn-outline" data-quick-save-price data-id="<%= item.id %>">Save price</button>
+
+              <button
+                type="button"
+                class="btn btn-sm <%= item.available ? 'btn-danger' : 'btn-success' %>"
+                data-quick-toggle-available
+                data-id="<%= item.id %>"
+                data-next="<%= item.available ? '0' : '1' %>"
+              >
+                <%= item.available ? 'Mark Sold Out' : 'Mark Available' %>
+              </button>
+
+              <button type="button" class="btn btn-sm btn-outline" data-move="up" aria-label="Move item up">↑</button>
+              <button type="button" class="btn btn-sm btn-outline" data-move="down" aria-label="Move item down">↓</button>
+              <a href="/admin/menu/items/<%= item.id %>/edit" class="btn btn-sm btn-navy">Edit</a>
+
+              <form method="POST" action="/admin/menu/items/<%= item.id %>/duplicate" style="display:inline;">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-outline">Duplicate</button>
+              </form>
+
+              <form method="POST" action="/admin/menu/items/<%= item.id %>/delete" style="display:inline;" data-confirm="Delete '<%= item.name_en %>' from the menu?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+<% }) %>
+
+<!-- Menu catalog tools -->
+<section class="card">
+  <h2>Menu Catalog</h2>
+  <p style="color:var(--muted);margin-top:0;">Restore the supplied Diani Sparkles catalog or upload a CSV with columns: <strong>title, description, availability, price, product_type</strong>.</p>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+    <form method="POST" action="/admin/menu/catalog/restore" data-confirm="Replace the entire menu with the bundled Diani Sparkles catalog?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn btn-navy">Restore Supplied Catalog</button>
+    </form>
+    <form method="POST" action="/admin/menu/catalog/upload?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="file" name="catalog" accept=".csv,text/csv" required>
+      <button type="submit" class="btn btn-gold">Upload &amp; Replace Menu</button>
+    </form>
+  </div>
+</section>
+
+<%- include('layout-bottom') %>
