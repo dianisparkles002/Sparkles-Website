@@ -1,0 +1,29 @@
+{
+  "name": "diani-sparkles",
+  "version": "1.0.0",
+  "description": "Mobile-first bilingual (English & Kiswahili) website and admin panel for Diani Sparkles — Bar, Restaurant, Rooftop Bar, Accommodation & Car Wash in Diani Beach, Kenya.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node tests/app.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.2.5",
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "compression": "^1.8.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "multer": "^1.4.5-lts.2",
+    "nodemailer": "^6.10.0",
+    "sharp": "^0.33.5"
+  }
+}
